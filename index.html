@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="description" content="CONVEX — konversi PDF, dokumen, gambar, audio, dan file secara praktis.">
+<title>CONVEX — Universal File Converter</title>
+<style>
+:root{
+ --bg:#f6f8fc;--surface:#fff;--ink:#182238;--muted:#76839a;--line:#e7ebf3;
+ --blue:#4168df;--blue2:#7892ff;--blue-soft:#edf2ff;--green:#16865b;--red:#bd4545;
+ --shadow:0 18px 48px rgba(31,49,91,.075);--shadow-sm:0 8px 24px rgba(31,49,91,.06);
+ --radius:22px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 12% -5%,#e8eeff 0,transparent 34%),radial-gradient(ellipse at 95% 10%,#eff5ff 0,transparent 28%),var(--bg);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1160px;margin:auto;padding:22px 24px 54px}
+.nav{height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:900;letter-spacing:.16em;font-size:15px}
+.logo{height:39px;width:39px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:950;font-size:20px;background:linear-gradient(140deg,#3156ce,#849bff);box-shadow:0 8px 20px #4169e13d}
+.nav-actions{display:flex;align-items:center;gap:9px}
+.nav-link,.nav-btn{border:1px solid transparent;background:transparent;color:#67748b;padding:9px 12px;border-radius:11px;font-size:13px;font-weight:700;text-decoration:none}
+.nav-link:hover,.nav-btn:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.nav-btn.primary{background:#fff;border-color:#dfe6f4;color:#3656bf}
+.hero{padding:58px 0 36px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce5ff;background:#ffffffbd;color:#4b66ba;padding:7px 12px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:.12em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#25ad78;box-shadow:0 0 0 4px #25ad7818}
+.hero h1{font-size:clamp(39px,6vw,68px);line-height:1.02;letter-spacing:-.065em;margin:19px 0 15px;font-weight:850}
+.hero h1 span{color:transparent;background:linear-gradient(100deg,#315bd7 8%,#8296ff 90%);background-clip:text;-webkit-background-clip:text}
+.hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
+.hero-meta{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:21px;color:#7b879c;font-size:12px;font-weight:650}
+.hero-meta span{display:inline-flex;gap:7px;align-items:center}
+.mini-check{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e7f8ef;color:#18875b;font-size:11px}
+.app-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.78fr);gap:18px;align-items:start}
+.panel{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.converter{padding:25px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.panel-title{font-size:18px;font-weight:850;letter-spacing:-.035em}
+.panel-sub{margin-top:4px;color:var(--muted);font-size:13px}
+.secure-tag{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:#f0f8f4;color:#24734f;border:1px solid #d8eee2;border-radius:99px;padding:6px 9px;font-size:10px;font-weight:800}
+.secure-tag svg{width:13px;height:13px}
+.drop{position:relative;margin-top:22px;border:1.5px dashed #b8c7ef;border-radius:18px;background:linear-gradient(180deg,#f8faff,#fcfdff);padding:31px 18px 27px;text-align:center;transition:background .2s,border .2s,transform .2s;cursor:pointer}
+.drop:hover,.drop.drag{background:#eff3ff;border-color:#6f8bec;transform:translateY(-1px)}
+.upload-art{height:60px;width:60px;margin:0 auto 13px;border-radius:19px;background:linear-gradient(145deg,#e7edff,#f4f6ff);display:grid;place-items:center;color:#4267dc}
+.upload-art svg{width:31px;height:31px}
+.drop strong{display:block;font-size:15px;letter-spacing:-.015em}
+.drop .hint{display:block;margin-top:6px;color:#8792a6;font-size:12px}
+.drop-actions{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px}
+.browse{border:0;border-radius:11px;background:linear-gradient(110deg,#315bd6,#7189ef);color:#fff;padding:10px 17px;font-weight:800;font-size:13px;box-shadow:0 7px 16px #4169e129}
+.browse:hover,.convert:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.drop-note{color:#9aa4b5;font-size:11px}
+.fileinfo{display:none;align-items:center;gap:12px;margin-top:13px;padding:12px 14px;background:#f7f9fd;border:1px solid var(--line);border-radius:14px}
+.file-icon{flex:0 0 41px;height:41px;border-radius:12px;background:#e8edff;color:#4565c7;display:grid;place-items:center;font-size:10px;font-weight:900}
+.filemeta{min-width:0;flex:1}
+.filename{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filesize{font-size:11px;color:var(--muted);margin-top:2px}
+.remove{border:0;background:#edf0f6;color:#79859a;border-radius:9px;width:30px;height:30px;font-size:18px}
+.remove:hover{background:#ffecec;color:var(--red)}
+.formrow{display:grid;grid-template-columns:minmax(0,1fr) 43px minmax(0,1fr);gap:11px;align-items:end;margin-top:23px}
+.field label{display:block;margin:0 0 7px 2px;color:#77839a;font-size:10px;font-weight:850;letter-spacing:.1em}
+.format-picker{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e3e8f1;border-radius:12px;background:#fff;color:var(--ink);padding:12px;font-size:13px;font-weight:800;text-align:left;outline:none;transition:.16s}
+.format-picker:hover,.format-picker:focus-visible,.format-picker.selected{border-color:#91a5f4;box-shadow:0 0 0 3px #4169e114}
+.format-picker .picker-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.format-picker .picker-arrow{color:#77839a;flex:0 0 auto;font-size:15px}
+.swap{height:44px;border:1px solid var(--line);border-radius:12px;background:#f7f9ff;color:#4967c8;font-size:20px}
+.swap:hover{background:#edf2ff;border-color:#c9d5fa}
+.convert{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:13px;background:linear-gradient(105deg,#315bd7,#718af0);color:#fff;padding:14px 18px;margin-top:19px;font-weight:850;font-size:14px;box-shadow:0 10px 20px #4169e12d;transition:.18s}
+.convert:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.1);box-shadow:none;transform:none}
+.convert .arrow{font-size:18px;line-height:1}
+.status{display:none;margin-top:14px;padding:13px 14px;border-radius:13px;background:#f3f6fc;color:#526078;font-size:12px}
+.status.show,.status.error,.status.ok{display:block}
+.status.error{background:#fff1f1;color:#a73535;border:1px solid #f5dada}
+.status.ok{background:#effaf4;color:#176c4c;border:1px solid #d7efdf}
+.status-line{display:flex;align-items:center;gap:8px}
+.spinner{width:14px;height:14px;border:2px solid #d4defb;border-top-color:#4168df;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress{height:5px;background:#e5eaf4;border-radius:99px;overflow:hidden;margin-top:9px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4168df,#8ba0ff);transition:width .25s}
+.result{display:none;margin-top:14px;border:1px solid #ccebdc;background:#f1fbf5;border-radius:14px;padding:15px}
+.result-title{display:flex;align-items:center;gap:8px;font-weight:850;color:#176c4c;font-size:14px}
+.result-title span{height:22px;width:22px;border-radius:50%;background:#d9f3e4;display:grid;place-items:center}
+.result-desc{color:#5b8a72;font-size:11px;margin:5px 0 10px 30px}
+.downloads{display:grid;gap:8px}
+.download{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #d9eee2;border-radius:10px;padding:11px 12px;color:#1d684d;text-decoration:none;font-weight:750;font-size:12px}
+.download:hover{border-color:#8dceaa;background:#fbfffc}
+.sidebar{padding:21px;position:sticky;top:18px}
+.side-heading{font-size:15px;font-weight:850;letter-spacing:-.025em}
+.side-desc{color:var(--muted);font-size:12px;margin:4px 0 14px}
+.quick{display:grid;gap:8px}
+.quick button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 12px;text-align:left;color:#35435e;font-weight:700;font-size:12px;transition:.15s}
+.quick button:hover{border-color:#b9c8f2;background:#f8faff;transform:translateX(2px)}
+.quick .qarrow{color:#8695b5}
+.api-card{margin-top:18px;padding:14px;border-radius:14px;background:#f7f8fc;border:1px solid var(--line)}
+.api-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.api-title{font-size:10px;font-weight:900;letter-spacing:.12em;color:#7d899e}
+.api-state{font-size:10px;font-weight:800;color:#8b96a8}
+.api-state.ready{color:#16865b}
+.api-card p{font-size:11px;color:#7d899e;line-height:1.6;margin:8px 0 0}
+.text-action{border:0;background:transparent;color:#4164cf;font-size:11px;font-weight:800;padding:0;text-decoration:none}
+.tutorial-strip{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(115deg,#f0f4ff,#f9faff);border:1px solid #e0e8ff}
+.tutorial-strip strong{display:block;font-size:12px}
+.tutorial-strip span{display:block;font-size:11px;color:#7b88a0;margin-top:3px}
+.tutorial-strip button{flex-shrink:0;border:1px solid #d6e0ff;background:#fff;color:#4563bd;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:850}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.feature{padding:16px;border:1px solid var(--line);background:#ffffffc9;border-radius:16px}
+.feature-icon{height:34px;width:34px;display:grid;place-items:center;border-radius:11px;background:#edf2ff;color:#4768ce;font-size:17px}
+.feature strong{display:block;font-size:12px;margin-top:10px}
+.feature p{margin:4px 0 0;color:#8590a4;font-size:11px;line-height:1.5}
+.footer{padding:28px 0 0;text-align:center;color:#929bad;font-size:11px}
+.footer b{color:#64728a;letter-spacing:.12em}
+.backdrop{display:none;position:fixed;inset:0;z-index:20;background:rgba(17,27,48,.48);backdrop-filter:blur(7px);padding:18px;align-items:center;justify-content:center}
+.backdrop.open{display:flex}
+.dialog{position:relative;width:min(620px,100%);max-height:min(92vh,850px);overflow:auto;background:#fff;border:1px solid #ffffffa8;border-radius:23px;box-shadow:0 30px 100px #13204440;padding:25px}
+.dialog-close{position:absolute;right:17px;top:17px;width:34px;height:34px;border:1px solid var(--line);background:#f8f9fc;border-radius:10px;color:#68758b;font-size:19px}
+.dialog-kicker{font-size:10px;font-weight:900;letter-spacing:.13em;color:#5874ce;text-transform:uppercase}
+.dialog h2{font-size:24px;letter-spacing:-.045em;margin:6px 42px 4px 0}
+.dialog-intro{color:#7d899c;font-size:12px;margin:0 0 17px}
+.tutorial-progress{height:5px;border-radius:99px;background:#edf0f6;overflow:hidden;margin-bottom:18px}
+.tutorial-progress span{display:block;width:33.33%;height:100%;background:linear-gradient(90deg,#4168df,#91a4ff);transition:width .2s}
+.tutorial-visual{height:218px;border-radius:17px;background:linear-gradient(135deg,#eff3ff,#f9fbff);border:1px solid #e5ebfa;display:grid;place-items:center;overflow:hidden}
+.tutorial-visual svg{width:min(100%,420px);height:100%}
+.tutorial-copy{padding:17px 2px 4px}
+.step-label{font-size:10px;font-weight:900;letter-spacing:.12em;color:#5973c7}
+.tutorial-copy h3{margin:5px 0 5px;font-size:18px;letter-spacing:-.03em}
+.tutorial-copy p{margin:0;color:#77849a;font-size:13px;line-height:1.65}
+.dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:19px}
+.dialog-actions button{border-radius:11px;padding:10px 15px;font-size:12px;font-weight:800}
+.secondary-btn{border:1px solid var(--line);background:#fff;color:#65728a}
+.primary-btn{border:1px solid #365dd2;background:#4168df;color:#fff}
+.primary-btn:disabled{opacity:.4;cursor:not-allowed}
+.tutorial-dots{display:flex;gap:5px;align-items:center}
+.tutorial-dots i{width:6px;height:6px;background:#dce2ef;border-radius:50%}
+.tutorial-dots i.active{width:17px;border-radius:10px;background:#4168df}
+.key-dialog{width:min(520px,100%)}
+.format-dialog{width:min(650px,100%)}
+.format-search{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;outline:none;margin:3px 0 10px;background:#fbfcff}
+.format-search:focus{border-color:#91a5f4;box-shadow:0 0 0 3px #4169e114}
+.format-count{font-size:11px;color:#8793a8;margin:0 0 10px}
+.format-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:48vh;overflow:auto;padding:2px 2px 5px}
+.format-option{min-width:0;border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 10px;text-align:left;color:#34415b;transition:.15s}
+.format-option:hover{border-color:#aabcf1;background:#f7f9ff}
+.format-option.selected{border-color:#6d89e8;background:#eef2ff;color:#3155c4}
+.format-option strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.format-option small{display:block;font-size:10px;color:#8793a8;margin-top:3px}
+.format-empty{grid-column:1/-1;border:1px dashed #d9dfeb;border-radius:12px;padding:22px;text-align:center;color:#8793a8;font-size:12px}
+.key-status{border:1px solid var(--line);background:#f7f9fc;border-radius:12px;padding:12px;margin:12px 0;font-size:12px;color:#68758a}
+.key-status.ok{background:#effaf4;border-color:#d7efdf;color:#176c4c}
+.key-status.bad{background:#fff3f1;border-color:#f3d8d4;color:#9e3e35}
+.key-status strong{display:block;margin-bottom:3px}
+
+.key-provider{display:flex;align-items:center;gap:12px;padding:13px;background:#f5f7fc;border:1px solid var(--line);border-radius:13px;margin:15px 0}
+.provider-icon{height:38px;width:38px;border-radius:11px;background:#e8eeff;color:#4168df;display:grid;place-items:center;font-weight:900}
+.key-provider strong{display:block;font-size:12px}
+.key-provider small{display:block;color:#8290a5;font-size:10px;margin-top:2px}
+.key-steps{display:grid;gap:9px;margin:14px 0}
+.key-step{display:flex;gap:10px;align-items:flex-start;color:#66738a;font-size:12px}
+.key-step b{display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:7px;background:#edf2ff;color:#4168df;font-size:11px}
+.code-example{background:#151f35;color:#dce6ff;border-radius:12px;padding:13px 14px;font:11px/1.7 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
+.code-example em{color:#9db1ff;font-style:normal}
+.warning{border-radius:11px;background:#fff8ea;border:1px solid #f3e6c8;color:#8a6a2d;padding:11px 12px;font-size:10px;line-height:1.55;margin-top:13px}
+@media(max-width:850px){.app-grid{grid-template-columns:1fr}.sidebar{position:static}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:16px}.side-tools{min-width:0}.api-card{margin-top:0}.tutorial-strip{grid-column:1/-1}}
+@media(max-width:600px){.wrap{padding:13px 13px 38px}.nav{height:52px}.brand{font-size:13px}.logo{height:35px;width:35px}.nav-link{display:none}.nav-btn{padding:8px 10px;font-size:11px}.hero{padding:39px 0 25px}.hero h1{font-size:43px}.hero p{font-size:14px;padding:0 7px}.hero-meta{gap:10px;font-size:10px}.converter{padding:17px}.panel-head{align-items:flex-start}.secure-tag{font-size:9px;padding:5px 7px}.drop{padding:25px 12px}.formrow{grid-template-columns:minmax(0,1fr) 37px minmax(0,1fr);gap:6px}.format-picker{font-size:11px;padding:11px 8px}.swap{height:41px}.sidebar{display:block}.api-card{margin-top:14px}.features{grid-template-columns:1fr}.feature{display:flex;gap:12px;align-items:center}.feature strong{margin-top:0}.feature p{margin-top:2px}.feature-icon{flex-shrink:0}.dialog{padding:19px;border-radius:19px}.tutorial-visual{height:185px}.dialog h2{font-size:21px}.format-options{grid-template-columns:repeat(2,minmax(0,1fr));max-height:52vh}.format-picker{font-size:11px;padding:11px 8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="nav">
+  <a class="brand" href="#" aria-label="CONVEX beranda"><span class="logo">C</span><span>CONVEX</span></a>
+  <div class="nav-actions">
+   <a class="nav-link" href="#converter">Converter</a>
+   <button class="nav-btn" id="guideBtn" type="button">Panduan penggunaan</button>
+   <button class="nav-btn primary" id="keyBtn" type="button">Pengaturan API</button>
+  </div>
+ </header>
+
+ <section class="hero">
+  <div class="eyebrow"><span class="live-dot"></span> YOUR FILE, YOUR FORMAT</div>
+  <h1>Convert files.<br><span>Keep it simple.</span></h1>
+  <p>Ubah dokumen, PDF, gambar, dan format lainnya dalam beberapa langkah. Pilih file, tentukan format tujuan, lalu unduh hasilnya.</p>
+  <div class="hero-meta">
+   <span><i class="mini-check">✓</i> Praktis digunakan</span>
+   <span><i class="mini-check">✓</i> Mendukung berbagai format</span>
+   <span><i class="mini-check">✓</i> Bisa dari HP & komputer</span>
+  </div>
+ </section>
+
+ <div class="app-grid" id="converter">
+  <main class="panel converter">
+   <div class="panel-head">
+    <div><div class="panel-title">Mulai konversi</div><div class="panel-sub">Upload file dan pilih hasil yang kamu butuhkan.</div></div>
+    <div class="secure-tag" title="File dikirim ke penyedia API untuk diproses">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+     PROSES ONLINE
+    </div>
+   </div>
+
+   <div class="drop" id="drop" role="button" tabindex="0" aria-label="Pilih file untuk dikonversi">
+    <div class="upload-art"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21V5m0 0-6 6m6-6 6 6"/><path d="M7 19v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6"/></svg></div>
+    <strong>Letakkan file kamu di sini</strong>
+    <span class="hint">atau pilih file dari perangkat untuk memulai</span>
+    <div class="drop-actions"><button class="browse" type="button" id="browse">Pilih file</button><span class="drop-note">Maks. 4 MB</span></div>
+    <input id="file" type="file" hidden>
+   </div>
+
+   <div class="fileinfo" id="fileinfo">
+    <div class="file-icon" id="fileext">FILE</div>
+    <div class="filemeta"><div class="filename" id="filename"></div><div class="filesize" id="filesize"></div></div>
+    <button class="remove" id="remove" type="button" title="Hapus file" aria-label="Hapus file">×</button>
+   </div>
+
+   <div class="formrow">
+    <div class="field"><label>FORMAT ASAL</label><button class="format-picker" id="fromPicker" type="button" aria-haspopup="dialog"><span class="picker-value" id="fromLabel">Pilih format asal</span><span class="picker-arrow">⌄</span></button></div>
+    <button class="swap" id="swap" type="button" title="Tukar format" aria-label="Tukar format">⇄</button>
+    <div class="field"><label>FORMAT TUJUAN</label><button class="format-picker" id="toPicker" type="button" aria-haspopup="dialog"><span class="picker-value" id="toLabel">Pilih format tujuan</span><span class="picker-arrow">⌄</span></button></div>
+   </div>
+   <button class="convert" id="convert" type="button" disabled><span>Convert file</span><span class="arrow">→</span></button>
+
+   <div class="status" id="status" role="status" aria-live="polite"><div class="status-line"><span id="statusIcon"></span><span id="statusText">Menyiapkan...</span></div><div class="progress"><span id="progress"></span></div></div>
+   <div class="result" id="result"><div class="result-title"><span>✓</span> File berhasil dikonversi</div><div class="result-desc">Hasil konversi siap diunduh ke perangkatmu.</div><div class="downloads" id="downloads"></div></div>
+
+   <div class="tutorial-strip">
+    <div><strong>Baru pertama kali menggunakan CONVEX?</strong><span>Lihat panduan bergambar supaya prosesnya lebih mudah.</span></div>
+    <button type="button" id="inlineGuide">Lihat tutorial ↗</button>
+   </div>
+  </main>
+
+  <aside class="panel sidebar">
+   <div class="side-tools">
+    <div class="side-heading">Konversi populer</div>
+    <div class="side-desc">Pilih pintasan untuk mengatur format otomatis.</div>
+    <div class="quick" id="quick">
+     <button type="button" data-from="pdf" data-to="docx">PDF <span class="qarrow">→</span> Word (DOCX)</button>
+     <button type="button" data-from="pdf" data-to="pptx">PDF <span class="qarrow">→</span> PowerPoint (PPTX)</button>
+     <button type="button" data-from="docx" data-to="pdf">Word (DOCX) <span class="qarrow">→</span> PDF</button>
+     <button type="button" data-from="pptx" data-to="pdf">PowerPoint (PPTX) <span class="qarrow">→</span> PDF</button>
+     <button type="button" data-from="xlsx" data-to="pdf">Excel (XLSX) <span class="qarrow">→</span> PDF</button>
+     <button type="button" data-from="png" data-to="jpg">PNG <span class="qarrow">→</span> JPG</button>
+     <button type="button" data-from="jpg" data-to="webp">JPG <span class="qarrow">→</span> WebP</button>
+    </div>
+   </div>
+   <div>
+    <div class="api-card">
+     <div class="api-top"><span class="api-title">API CONNECTION</span><span class="api-state" id="apiState">Checking…</span></div>
+     <p id="apiMessage">Memeriksa ketersediaan layanan konversi.</p>
+     <p style="margin-top:9px"><button class="text-action" type="button" id="apiInfo">Cara memasang API key</button> · <a class="text-action" href="https://app.pdfconversionapi.com/" target="_blank" rel="noopener">Ambil API key ↗</a></p>
+    </div>
+   </div>
+  </aside>
+ </div>
+
+ <section class="features" aria-label="Keunggulan CONVEX">
+  <div class="feature"><div class="feature-icon">↗</div><div><strong>Alur sederhana</strong><p>Pilih file, pilih format, lalu mulai konversi.</p></div></div>
+  <div class="feature"><div class="feature-icon">▣</div><div><strong>Beragam kebutuhan</strong><p>Dokumen, PDF, spreadsheet, dan gambar.</p></div></div>
+  <div class="feature"><div class="feature-icon">↓</div><div><strong>Hasil siap diunduh</strong><p>Unduh file yang sudah selesai diproses.</p></div></div>
+ </section>
+
+ <footer class="footer"><b>CONVEX</b> · Universal File Converter · File diproses oleh penyedia API eksternal.</footer>
+</div>
+
+<!-- Format selector popup -->
+<div class="backdrop" id="formatModal" role="dialog" aria-modal="true" aria-labelledby="formatTitle">
+ <section class="dialog format-dialog">
+  <button class="dialog-close" id="closeFormat" type="button" aria-label="Tutup">×</button>
+  <div class="dialog-kicker">FORMAT LIBRARY</div>
+  <h2 id="formatTitle">Pilih format</h2>
+  <p class="dialog-intro" id="formatIntro">Pilih format yang kamu perlukan.</p>
+  <input class="format-search" id="formatSearch" type="search" placeholder="Cari format, misalnya PDF, DOCX, PPTX…" autocomplete="off">
+  <p class="format-count" id="formatCount">Memuat daftar format…</p>
+  <div class="format-options" id="formatOptions"></div>
+ </section>
+</div>
+
+<!-- Tutorial popup with illustrated, step-by-step guidance -->
+<div class="backdrop" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+ <section class="dialog">
+  <button class="dialog-close" id="closeTutorial" type="button" aria-label="Tutup">×</button>
+  <div class="dialog-kicker">QUICK START GUIDE</div>
+  <h2 id="tutorialTitle">Cara menggunakan CONVEX</h2>
+  <p class="dialog-intro">Ikuti tiga langkah sederhana berikut. Ilustrasi ini menunjukkan bagian yang perlu kamu gunakan.</p>
+  <div class="tutorial-progress"><span id="tutorialBar"></span></div>
+  <div class="tutorial-visual" id="tutorialVisual"></div>
+  <div class="tutorial-copy">
+   <div class="step-label" id="stepLabel">LANGKAH 01 / 03</div>
+   <h3 id="stepHeading">Pilih file</h3>
+   <p id="stepText">Tekan tombol Pilih file atau tarik file dari perangkat ke area upload. Kamu bisa memilih dokumen atau gambar yang ingin dikonversi.</p>
+  </div>
+  <div class="dialog-actions">
+   <button class="secondary-btn" id="prevStep" type="button" disabled>Kembali</button>
+   <div class="tutorial-dots" id="tutorialDots"><i class="active"></i><i></i><i></i></div>
+   <button class="primary-btn" id="nextStep" type="button">Lanjut</button>
+  </div>
+ </section>
+</div>
+
+<!-- API key placement guide popup -->
+<div class="backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
+ <section class="dialog key-dialog">
+  <button class="dialog-close" id="closeApi" type="button" aria-label="Tutup">×</button>
+  <div class="dialog-kicker">API CONFIGURATION</div>
+  <h2 id="apiTitle">Pasang API key</h2>
+  <p class="dialog-intro">CONVEX menggunakan PDFConversionAPI sebagai layanan pemrosesan file.</p>
+  <div class="key-provider"><div class="provider-icon">API</div><div><strong>PDFConversionAPI</strong><small>Dashboard dan pengelolaan API key</small></div><a class="text-action" style="margin-left:auto" href="https://app.pdfconversionapi.com/" target="_blank" rel="noopener">Buka ↗</a></div>
+  <div class="key-status" id="keyStatusBanner"><strong>Memeriksa API key…</strong>CONVEX sedang memeriksa koneksi backend.</div>
+  <div class="key-steps">
+    <div class="key-step"><b>1</b><span>Buat API key baru di dashboard PDFConversionAPI. Jangan gunakan key yang pernah dipublikasikan.</span></div>
+    <div class="key-step"><b>2</b><span>Di Vercel, buka project CONVEX → Settings → Environment Variables.</span></div>
+    <div class="key-step"><b>3</b><span>Nama variabel harus <b>PDFCONVERSIONAPI_KEY</b>. Value diisi API key baru dan disimpan di Environment Variables Vercel.</span></div>
+    <div class="key-step"><b>4</b><span>Simpan, lalu lakukan redeploy project. Jangan masukkan key ke file HTML atau GitHub.</span></div>
+   </div>
+   <div class="code-example">process.env.PDFCONVERSIONAPI_KEY <em>→ dibaca oleh backend Vercel</em></div>
+   <div class="warning"><b>Keamanan:</b> CONVEX tidak menampilkan nilai API key. Status di atas memverifikasi apakah key terpasang dan diterima PDFConversionAPI. Tautan hasil unduhan disediakan sementara selama 3 jam.</div>
+   <div class="dialog-actions"><span style="font-size:10px;color:#8995a8">HTML + Vercel Function · Tanpa VPS</span><button class="primary-btn" id="closeApiDone" type="button">Mengerti</button></div>
+ </section>
+</div>
+
+<script>
+/* Secret API key hanya berada di Environment Variables Vercel. */
+const $ = (id) => document.getElementById(id);
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+let selectedFile = null;
+let supportedPairs = [];
+let selectedFrom = "";
+let selectedTo = "";
+let tutorialIndex = 0;
+let activePicker = "from";
+let apiStatus = {state:"checking", message:"Memeriksa koneksi…"};
+let formatLoadInfo = "Daftar format sedang dimuat.";
+
+const tutorialSteps = [
+ {label:"LANGKAH 01 / 03",title:"Pilih file yang ingin dikonversi",text:"Tekan tombol Pilih file atau tarik file dari perangkat ke kotak upload. Setelah dipilih, nama dan ukuran file akan muncul di bawahnya.",art:`
+ <svg viewBox="0 0 430 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi memilih file">
+  <rect x="83" y="27" width="264" height="153" rx="13" fill="#fff" stroke="#cfdaef" stroke-width="2"/><path d="M83 43a16 16 0 0 1 16-16h232a16 16 0 0 1 16 16v13H83V43Z" fill="#edf2ff"/><circle cx="101" cy="42" r="3.5" fill="#91a5ef"/><circle cx="114" cy="42" r="3.5" fill="#c0cbeb"/><circle cx="127" cy="42" r="3.5" fill="#c0cbeb"/>
+  <rect x="111" y="74" width="208" height="82" rx="10" fill="#f8faff" stroke="#aabced" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="215" cy="103" r="17" fill="#e8eeff"/><path d="M215 111V94m0 0-7 7m7-7 7 7M203 112v7h24v-7" stroke="#476bde" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="215" y="142" text-anchor="middle" fill="#71809a" font-size="10" font-family="Arial">Pilih file dari perangkat</text>
+ </svg>`},
+ {label:"LANGKAH 02 / 03",title:"Pilih format lewat popup",text:"Tekan tombol Format Asal dan Format Tujuan. Jendela pilihan akan muncul. Cari PDF, DOCX, PPTX, XLSX, PNG, JPG, atau format lain yang tersedia.",art:`
+ <svg viewBox="0 0 430 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi popup format"><rect x="58" y="18" width="314" height="184" rx="15" fill="#fff" stroke="#d6deef" stroke-width="2"/><text x="82" y="47" fill="#34415b" font-size="13" font-weight="bold" font-family="Arial">Pilih format tujuan</text><rect x="80" y="60" width="270" height="24" rx="7" fill="#f5f7fc"/><g font-family="Arial" font-size="11" font-weight="bold"><rect x="80" y="96" width="80" height="34" rx="7" fill="#eef2ff" stroke="#9aadee"/><text x="120" y="117" text-anchor="middle" fill="#3155c4">PDF</text><rect x="175" y="96" width="80" height="34" rx="7" fill="#fff" stroke="#e2e7f0"/><text x="215" y="117" text-anchor="middle" fill="#34415b">DOCX</text><rect x="270" y="96" width="80" height="34" rx="7" fill="#fff" stroke="#e2e7f0"/><text x="310" y="117" text-anchor="middle" fill="#34415b">PPTX</text><rect x="80" y="141" width="80" height="34" rx="7" fill="#fff" stroke="#e2e7f0"/><text x="120" y="162" text-anchor="middle" fill="#34415b">XLSX</text><rect x="175" y="141" width="80" height="34" rx="7" fill="#fff" stroke="#e2e7f0"/><text x="215" y="162" text-anchor="middle" fill="#34415b">PNG</text><rect x="270" y="141" width="80" height="34" rx="7" fill="#fff" stroke="#e2e7f0"/><text x="310" y="162" text-anchor="middle" fill="#34415b">JPG</text></g></svg>`},
+ {label:"LANGKAH 03 / 03",title:"Convert lalu download hasilnya",text:"Tekan tombol Convert file. Tunggu proses selesai. Jika berhasil, tautan download hasil akan muncul. Segera unduh; tautan dari penyedia API berlaku selama 3 jam.",art:`
+ <svg viewBox="0 0 430 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi mengunduh hasil"><rect x="110" y="26" width="210" height="170" rx="13" fill="#fff" stroke="#d6deef" stroke-width="2"/><rect x="110" y="52" width="210" height="10" rx="5" fill="#e8edf7"/><rect x="110" y="77" width="210" height="48" rx="8" fill="#effaf4"/><circle cx="137" cy="101" r="11" fill="#d9f3e4"/><path d="m132 101 4 4 7-8" stroke="#1d9866" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="158" y="99" fill="#267650" font-size="11" font-weight="bold" font-family="Arial">Konversi berhasil</text><text x="158" y="113" fill="#789582" font-size="8" font-family="Arial">File siap diunduh</text><rect x="110" y="137" width="210" height="28" rx="7" fill="#4268df"/><path d="M211 145v10m0 0-4-4m4 4 4-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="228" y="155" fill="#fff" font-size="10" font-weight="bold" font-family="Arial">DOWNLOAD FILE</text></svg>`}
+];
+
+function formatBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function extOf(name){return (name.split(".").pop()||"").toLowerCase()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatLabel(fmt){
+ const names={pdf:"PDF Document",docx:"Word Document",doc:"Word 97–2003",pptx:"PowerPoint",ppt:"PowerPoint 97–2003",xlsx:"Excel Workbook",xls:"Excel 97–2003",csv:"CSV Spreadsheet",txt:"Plain Text",rtf:"Rich Text",odt:"OpenDocument Text",ods:"OpenDocument Spreadsheet",odp:"OpenDocument Presentation",jpg:"JPEG Image",jpeg:"JPEG Image",png:"PNG Image",webp:"WebP Image",gif:"GIF Image",svg:"SVG Image",tiff:"TIFF Image",bmp:"Bitmap Image",heic:"HEIC Image",html:"HTML Document",htm:"HTML Document",md:"Markdown",xml:"XML Document",json:"JSON Data",epub:"EPUB eBook",zip:"ZIP Archive"};
+ return names[fmt]||`${fmt.toUpperCase()} file`;
+}
+function setStatus(message,type="show",progress=0){
+ const box=$("status");box.className="status "+type;$("statusText").textContent=message;
+ $("statusIcon").innerHTML=type==="show"?'<span class="spinner"></span>':type==="ok"?"✓":type==="error"?"!":"";
+ $("progress").style.width=progress+"%";
+}
+function clearStatus(){$("status").className="status";$("progress").style.width="0%"}
+function hasPair(from,to){return supportedPairs.some(pair=>pair.From===from&&pair.To===to)}
+function updatePickers(){
+ $("fromLabel").textContent=selectedFrom?`${selectedFrom.toUpperCase()} · ${formatLabel(selectedFrom)}`:"Pilih format asal";
+ $("toLabel").textContent=selectedTo?`${selectedTo.toUpperCase()} · ${formatLabel(selectedTo)}`:"Pilih format tujuan";
+ $("fromPicker").classList.toggle("selected",!!selectedFrom);
+ $("toPicker").classList.toggle("selected",!!selectedTo);
+ updateButton();
+}
+function updateButton(){$("convert").disabled=!(selectedFile&&selectedFrom&&selectedTo&&hasPair(selectedFrom,selectedTo))}
+function setFile(file){
+ if(!file)return;
+ if(file.size>MAX_FILE_BYTES){setStatus("File terlalu besar. Batas upload pada deployment Vercel ini adalah 4 MB.","error");return}
+ selectedFile=file;$("fileinfo").style.display="flex";$("filename").textContent=file.name;$("filesize").textContent=formatBytes(file.size);$("fileext").textContent=extOf(file.name).slice(0,5).toUpperCase()||"FILE";
+ const rawExt=extOf(file.name);const aliases={jpeg:"jpg",jpe:"jpg",jfif:"jpg",tif:"tiff",htm:"html",markdown:"md",text:"txt",dicom:"dcm"};const ext=aliases[rawExt]||rawExt;
+ if(supportedPairs.some(x=>x.From===ext)){selectedFrom=ext;if(selectedTo&&!hasPair(selectedFrom,selectedTo))selectedTo="";}else{selectedFrom="";selectedTo="";}
+ $("result").style.display="none";clearStatus();updatePickers();
+}
+function uniqueSources(){return [...new Set(supportedPairs.map(x=>x.From))].sort()}
+function uniqueTargets(){return [...new Set(supportedPairs.map(x=>x.To))].sort()}
+function openFormatPicker(which){
+ activePicker=which;$("formatTitle").textContent=which==="from"?"Pilih format asal":"Pilih format tujuan";
+ $("formatIntro").textContent=which==="from"?"Pilih jenis file yang kamu upload.":selectedFrom?`Pilih format hasil untuk ${selectedFrom.toUpperCase()}. Hanya pasangan yang didukung yang ditampilkan.`:"Pilih format hasil. Pilihan akan disesuaikan setelah format asal dipilih.";
+ $("formatSearch").value="";renderFormatOptions();openModal("formatModal");setTimeout(()=>$ ("formatSearch").focus(),80);
+}
+function renderFormatOptions(){
+ const source=activePicker==="from";
+ let formats=source?uniqueSources():(selectedFrom?supportedPairs.filter(x=>x.From===selectedFrom).map(x=>x.To).filter((v,i,a)=>a.indexOf(v)===i):uniqueTargets());
+ const query=$("formatSearch").value.trim().toLowerCase();
+ formats=formats.filter(fmt=>fmt.includes(query)||formatLabel(fmt).toLowerCase().includes(query));
+ $("formatCount").textContent=`${formats.length} pilihan ${source?"format asal":"format tujuan"} tersedia`;
+ if(!formats.length){$("formatOptions").innerHTML='<div class="format-empty">Format tidak ditemukan. Coba kata pencarian lain.</div>';return}
+ const current=source?selectedFrom:selectedTo;
+ $("formatOptions").innerHTML=formats.map(fmt=>`<button class="format-option ${fmt===current?"selected":""}" type="button" data-format="${escapeHtml(fmt)}"><strong>${escapeHtml(fmt.toUpperCase())}</strong><small>${escapeHtml(formatLabel(fmt))}</small></button>`).join("");
+}
+function chooseFormat(fmt){
+ if(activePicker==="from"){
+  selectedFrom=fmt;
+  if(selectedTo&&!hasPair(selectedFrom,selectedTo))selectedTo="";
+ }else{
+  selectedTo=fmt;
+  if(selectedFrom&&!hasPair(selectedFrom,selectedTo))selectedFrom="";
+ }
+ updatePickers();closeModal("formatModal");
+ if(!selectedFile&&activePicker==="from")setStatus(`Format asal ${fmt.toUpperCase()} dipilih. Upload file untuk melanjutkan.`,"show");
+ else clearStatus();
+}
+async function loadFormats(){
+ formatLoadInfo="Daftar format sedang dimuat.";updateApiMessage();
+ try{
+  const response=await fetch("/api/formats",{headers:{Accept:"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({Message:"Respons daftar format tidak valid."}));
+  if(!response.ok)throw new Error(data.Message||`HTTP ${response.status}`);
+  if(!Array.isArray(data.Formats)||!data.Formats.length)throw new Error("Daftar format kosong dari penyedia API.");
+  supportedPairs=data.Formats.filter(x=>x&&typeof x.From==="string"&&typeof x.To==="string").map(x=>({From:x.From.toLowerCase(),To:x.To.toLowerCase(),Category:x.Category||"Other"}));
+  formatLoadInfo=`Daftar format resmi tersedia: ${supportedPairs.length} pasangan konversi.`;updateApiMessage();
+  if(selectedFrom&&!supportedPairs.some(x=>x.From===selectedFrom)){selectedFrom="";selectedTo=""}
+  updatePickers();
+ }catch(error){
+  supportedPairs=[];formatLoadInfo=`Daftar format gagal dimuat: ${error.message}`;updateApiMessage();updatePickers();
+ }
+}
+function updateApiMessage(){
+ const apiText=apiStatus?.message||"Memeriksa koneksi API…";
+ $("apiMessage").textContent=`${apiText} ${formatLoadInfo}`;
+}
+function setApiBadge(state,message){
+ apiStatus={state,message};
+ const badge=$("apiState");const banner=$("keyStatusBanner");
+ if(state==="valid"){
+  badge.textContent="API aktif";badge.classList.add("ready");banner.className="key-status ok";banner.innerHTML="<strong>✓ API key terpasang dan valid</strong>PDFConversionAPI menerima API key dari Environment Variables Vercel. Nilai key tetap disembunyikan.";
+ }else if(state==="missing"){
+  badge.textContent="Key belum dipasang";badge.classList.remove("ready");banner.className="key-status bad";banner.innerHTML="<strong>API key belum terpasang</strong>Tambahkan PDFCONVERSIONAPI_KEY pada Vercel → Settings → Environment Variables, lalu redeploy.";
+ }else if(state==="invalid"){
+  badge.textContent="API key tidak valid";badge.classList.remove("ready");banner.className="key-status bad";banner.innerHTML="<strong>API key ditolak</strong>PDFConversionAPI mengembalikan 401. Buat/ganti key baru di dashboard dan perbarui Environment Variables Vercel.";
+ }else{
+  badge.textContent="Cek koneksi gagal";badge.classList.remove("ready");banner.className="key-status bad";banner.innerHTML=`<strong>Verifikasi belum berhasil</strong>${escapeHtml(message||"Server belum dapat menghubungi penyedia API.")}`;
+ }
+ updateApiMessage();
+}
+async function checkApiStatus(){
+ try{
+  const response=await fetch("/api/status",{headers:{Accept:"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({Message:"Respons pemeriksaan API tidak valid."}));
+  if(data.state==="valid")setApiBadge("valid",data.Message||"API key terverifikasi.");
+  else if(data.state==="missing")setApiBadge("missing",data.Message||"API key belum dipasang.");
+  else if(data.state==="invalid")setApiBadge("invalid",data.Message||"API key tidak valid.");
+  else setApiBadge("error",data.Message||`Pemeriksaan API gagal (${response.status}).`);
+ }catch(error){setApiBadge("error",`Tidak dapat menghubungi backend CONVEX: ${error.message}`)}
+}
+async function convert(){
+ if(!selectedFile)return;
+ const from=selectedFrom,to=selectedTo;
+ if(!from||!to||!hasPair(from,to)){setStatus("Pilih pasangan format yang tersedia.","error");return}
+ if(apiStatus.state!=="valid"){setStatus("API key belum terverifikasi. Buka Pengaturan API untuk melihat statusnya.","error");await checkApiStatus();return}
+ $("convert").disabled=true;$("result").style.display="none";setStatus("Mengunggah file ke CONVEX…","show",18);
+ try{
+  const form=new FormData();form.append("File",selectedFile,selectedFile.name);
+  const response=await fetch(`/api/convert?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,{method:"POST",body:form});
+  setStatus("Memproses hasil konversi…","show",72);
+  const data=await response.json().catch(()=>({Message:"Respons server bukan JSON. Periksa deployment Vercel."}));
+  if(!response.ok){if(response.status===401){setApiBadge("invalid","API key ditolak oleh penyedia.")}throw new Error(data.Message||data.message||`Server error ${response.status}`)}
+  if(!Array.isArray(data.Files)||!data.Files.length)throw new Error("API tidak mengembalikan file hasil.");
+  $("downloads").innerHTML="";
+  for(const item of data.Files){
+   if(item.Url||item.FileUrl){
+    const link=document.createElement("a");link.className="download";link.href=item.Url||item.FileUrl;link.target="_blank";link.rel="noopener";
+    const name=item.FileName||`hasil-convex.${to}`;link.innerHTML=`<span>↓ ${escapeHtml(name)}</span><span>${item.FileSize?formatBytes(item.FileSize):"Download"}</span>`;$("downloads").appendChild(link);
+   }else if(item.FileData){
+    const raw=atob(item.FileData),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    const blob=new Blob([bytes],{type:"application/octet-stream"}),objectUrl=URL.createObjectURL(blob),link=document.createElement("a");
+    link.className="download";link.href=objectUrl;link.download=item.FileName||`convex.${to}`;link.textContent="↓ Download "+(item.FileName||"hasil konversi");$("downloads").appendChild(link);
+   }
+  }
+  if(!$ ("downloads").children.length)throw new Error("File hasil tidak ditemukan pada respons API.");
+  $("result").style.display="block";setStatus(`Selesai. Biaya konversi: ${data.ConversionCost??1} kredit. Tautan unduhan berlaku 3 jam.`,"ok",100);
+ }catch(error){setStatus("Konversi gagal: "+String(error.message||error),"error")}
+ finally{updateButton()}
+}
+function openModal(id){$(id).classList.add("open");document.body.style.overflow="hidden"}
+function closeModal(id){$(id).classList.remove("open");if(!document.querySelector(".backdrop.open"))document.body.style.overflow=""}
+function renderTutorial(){
+ const step=tutorialSteps[tutorialIndex];$("tutorialVisual").innerHTML=step.art;$("stepLabel").textContent=step.label;$("stepHeading").textContent=step.title;$("stepText").textContent=step.text;
+ $("tutorialBar").style.width=((tutorialIndex+1)/tutorialSteps.length*100)+"%";$("prevStep").disabled=tutorialIndex===0;$("nextStep").textContent=tutorialIndex===tutorialSteps.length-1?"Mulai menggunakan":"Lanjut";
+ [...$("tutorialDots").children].forEach((d,i)=>d.classList.toggle("active",i===tutorialIndex));
+}
+function showTutorial(){tutorialIndex=0;renderTutorial();openModal("tutorialModal")}
+function openApiModal(){openModal("apiModal");checkApiStatus()}
+
+$("browse").onclick=()=>$ ("file").click();
+$("drop").addEventListener("click",e=>{if(e.target.id==="browse"||e.target.id==="file")return;if(e.target.closest("#browse"))return;$("file").click()});
+$("drop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+$("file").onchange=e=>setFile(e.target.files[0]);
+$("remove").onclick=()=>{selectedFile=null;$("file").value="";$("fileinfo").style.display="none";$("result").style.display="none";clearStatus();updateButton()};
+["dragenter","dragover"].forEach(ev=>$ ("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>$ ("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("drag")}));
+$("drop").addEventListener("drop",e=>setFile(e.dataTransfer.files[0]));
+$("fromPicker").onclick=()=>openFormatPicker("from");$("toPicker").onclick=()=>openFormatPicker("to");
+$("formatSearch").oninput=renderFormatOptions;
+$("formatOptions").onclick=e=>{const option=e.target.closest("button[data-format]");if(option)chooseFormat(option.dataset.format)};
+$("closeFormat").onclick=()=>closeModal("formatModal");
+$("swap").onclick=()=>{if(!selectedFrom||!selectedTo||!hasPair(selectedTo,selectedFrom))return;const old=selectedFrom;selectedFrom=selectedTo;selectedTo=old;updatePickers();clearStatus()};
+$("convert").onclick=convert;
+$("quick").onclick=e=>{const button=e.target.closest("button[data-from]");if(!button)return;const from=button.dataset.from,to=button.dataset.to;if(!hasPair(from,to)){setStatus(`Pasangan ${from.toUpperCase()} → ${to.toUpperCase()} tidak tersedia pada daftar API saat ini.`,"error");return}selectedFrom=from;selectedTo=to;updatePickers();$("converter").scrollIntoView({behavior:"smooth",block:"center"})};
+$("guideBtn").onclick=showTutorial;$("inlineGuide").onclick=showTutorial;$("keyBtn").onclick=openApiModal;$("apiInfo").onclick=openApiModal;
+$("closeTutorial").onclick=()=>closeModal("tutorialModal");$("closeApi").onclick=()=>closeModal("apiModal");$("closeApiDone").onclick=()=>closeModal("apiModal");
+$("prevStep").onclick=()=>{if(tutorialIndex>0){tutorialIndex--;renderTutorial()}};
+$("nextStep").onclick=()=>{if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;renderTutorial()}else closeModal("tutorialModal")};
+["tutorialModal","apiModal","formatModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)closeModal(id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){["tutorialModal","apiModal","formatModal"].forEach(closeModal)}});
+loadFormats();checkApiStatus();
+</script>
+</body>
+</html>
